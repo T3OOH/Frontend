@@ -11,7 +11,7 @@ export function Privacy() {
             title="Política de Privacidade"
             description="Como a T3 OOH coleta, usa e protege seus dados pessoais, de acordo com a LGPD."
             path="/privacidade"
-            updatedAt="19 de novembro de 2026"
+            updatedAt="3 de dezembro de 2026"
         >
             <p>
                 Esta política explica como a T3 OOH trata os dados pessoais de quem usa o site, o mapa de painéis,
@@ -59,10 +59,11 @@ export function Privacy() {
                 <li>login com Google e proteção contra robôs (Google reCAPTCHA);</li>
                 <li>respostas do chat IA T3 (Anthropic): recebe só o texto da conversa;</li>
                 <li>mapas (OpenStreetMap);</li>
+                <li>medição de campanhas, só com o seu consentimento (Google Tag Manager, Google Analytics, Google Ads e Meta), operadas pela T3 e pela agência de marketing contratada;</li>
                 <li>autoridades públicas, quando houver obrigação legal.</li>
             </ul>
             <p>
-                <strong>Transferência internacional:</strong> parte desses fornecedores (Render, Resend, Anthropic e Google) processa dados
+                <strong>Transferência internacional:</strong> parte desses fornecedores (Render, Resend, Anthropic, Google e Meta) processa dados
                 nos Estados Unidos. A transferência é feita para executar o serviço que você pediu e com as garantias contratuais
                 oferecidas por eles (LGPD, art. 33).
             </p>
@@ -71,7 +72,7 @@ export function Privacy() {
             <p>
                 Usamos apenas recursos <strong>essenciais</strong> ao funcionamento do site: a sessão de login (válida só na aba aberta),
                 o carrinho de painéis, as preferências de aparência e o registro da sua escolha sobre cookies. O Google reCAPTCHA pode
-                definir cookies próprios para identificar acessos automatizados. Não utilizamos cookies de publicidade.
+                definir cookies próprios para identificar acessos automatizados.
             </p>
             <p>
                 Quem marca "Manter conectado" no login fica com a sessão guardada no navegador por até 30 dias sem uso (90 dias no máximo),
@@ -79,8 +80,18 @@ export function Privacy() {
             </p>
             <p>
                 Para as estatísticas de visita, guardamos no navegador um código da visita (apagado ao fechar a aba) e, por até 90 dias,
-                a origem da primeira visita. As estatísticas só começam depois que você clica em <strong>"Entendi"</strong>; com
-                <strong> "Só o essencial"</strong> nada disso é registrado. Para mudar a escolha, use <strong>Preferências de cookies</strong> no rodapé.
+                a origem da primeira visita. As estatísticas só começam depois que você aceita (em <strong>"Aceitar todos"</strong> ou
+                marcando "Estatísticas" em <strong>Personalizar</strong>); com <strong>"Só o essencial"</strong> nada disso é registrado.
+            </p>
+            <p>
+                <strong>Anúncios e campanhas (opcional):</strong> só com <strong>"Aceitar todos"</strong> (ou marcando "Anúncios" em
+                Personalizar) o site carrega o Google Tag Manager, usado pela T3 e pela agência de marketing que a atende para medir
+                as campanhas em ferramentas como Google Analytics, Google Ads e Meta (Facebook e Instagram). Essas ferramentas podem
+                gravar cookies próprios (por exemplo, <code>_ga</code>, <code>_gcl_au</code> e <code>_fbp</code>) e recebem as páginas
+                vistas e as ações no site (orçamento enviado, clique no WhatsApp, painel adicionado à seleção), sem nome, e-mail,
+                telefone ou documento. Elas nunca rodam nas páginas de login, cadastro, senha, conta e áreas internas.
+                Base legal: consentimento. Para retirar, use <strong>Preferências de cookies</strong> no rodapé: os cookies dessas
+                ferramentas são apagados e elas param de carregar.
             </p>
 
             <h2>6. Por quanto tempo guardamos</h2>

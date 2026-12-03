@@ -10,6 +10,7 @@ import { useCart, Panel } from '@/contexts/CartContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { nextSellerPhone } from '@/lib/contacts';
+import { trackBeginCheckout, trackViewPanel } from '@/lib/tags';
 import { pricingService, describeCoupon, Quote } from '@/services/pricing.service';
 import { Seo } from '@/components/Seo';
 import { AvisoPrivacidade } from '@/components/AvisoPrivacidade';
@@ -344,6 +345,15 @@ export function Map() {
     };
     const hasFilters = Boolean(searchTerm || selectedState || selectedCity);
     const clearFilters = () => { setSearchTerm(''); setSelectedState(''); setSelectedCity(''); };
+    // Funil para a agência de tráfego (dataLayer): painel aberto e formulário de orçamento aberto
+    useEffect(() => {
+        const panel = selectedPanelId ? panels.find((p) => p.id === selectedPanelId) : null;
+        if (panel) trackViewPanel(panel);
+    }, [selectedPanelId]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        if (checkoutStep === 'crm' && cart.length) trackBeginCheckout(cart, 'mapa');
+    }, [checkoutStep]); // eslint-disable-line react-hooks/exhaustive-deps
+
     const closeCheckout = () => { setIsCheckoutOpen(false); setCheckoutStep('cart'); };
     const pick = (id: string) => { setSelectedPanelId(id); };
     const showOnMap = (id: string) => { setMobileView('map'); setSelectedPanelId(id); };

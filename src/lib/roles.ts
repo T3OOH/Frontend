@@ -2,6 +2,7 @@ const LABELS: Record<string, string> = {
     ADMIN: 'Administrador',
     MANAGER: 'Gestor',
     COMERCIAL: 'Comercial',
+    MARKETING: 'Marketing',
     COMPANY: 'Empresa',
     USER: 'Cliente',
 };

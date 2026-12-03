@@ -6,7 +6,7 @@ export interface User {
     id: string;
     name: string;
     email: string;
-    role: 'USER' | 'ADMIN' | 'MANAGER' | 'COMERCIAL' | 'COMPANY';
+    role: 'USER' | 'ADMIN' | 'MANAGER' | 'COMERCIAL' | 'COMPANY' | 'MARKETING';
     /** Personalização visual salva na conta (ver ThemeContext). */
     preferences?: Record<string, unknown> | null;
 }

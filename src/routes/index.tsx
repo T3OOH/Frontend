@@ -44,6 +44,12 @@ const SolutionManager = lazy(() => import('@/pages/dashboard/SolutionManager').t
 // NOVA ROTA INSTITUCIONAL AQUI
 const DashboardInfo = lazy(() => import('@/pages/dashboard/DashboardInfo').then(m => ({ default: m.DashboardInfo })));
 
+// Marketing (agência de tráfego: cargo MARKETING, também ADMIN e MANAGER)
+const MarketingLayout = lazy(() => import('@/layouts/MarketingLayout').then(m => ({ default: m.MarketingLayout })));
+const MarketingLinks = lazy(() => import('@/pages/marketing/MarketingLinks').then(m => ({ default: m.MarketingLinks })));
+const MarketingTags = lazy(() => import('@/pages/marketing/MarketingTags').then(m => ({ default: m.MarketingTags })));
+const MarketingGuide = lazy(() => import('@/pages/marketing/MarketingGuide').then(m => ({ default: m.MarketingGuide })));
+
 // CRM Views (Commercial)
 const CrmOverview = lazy(() => import('@/pages/crm/CrmOverview').then(m => ({ default: m.CrmOverview })));
 const CrmPipeline = lazy(() => import('@/pages/crm/CrmPipeline').then(m => ({ default: m.CrmPipeline })));
@@ -177,6 +183,16 @@ export function AppRoutes() {
                                         {/* A ROTA NOVA VAI AQUI DENTRO DO DASHBOARD */}
                                         <Route path="info" element={<Suspense fallback={<PageLoader />}><DashboardInfo /></Suspense>} />
                                         
+                                    </Route>
+                                </Route>
+
+                                {/* PAINEL DE MARKETING (agência de tráfego; leads sem dados pessoais) */}
+                                <Route element={<PrivateRoute allowedRoles={['ADMIN', 'MANAGER', 'MARKETING']} />}>
+                                    <Route path="/marketing" element={<Suspense fallback={<PageLoader />}><MarketingLayout /></Suspense>}>
+                                        <Route index element={<Suspense fallback={<PageLoader />}><Traffic area="Marketing" /></Suspense>} />
+                                        <Route path="links" element={<Suspense fallback={<PageLoader />}><MarketingLinks /></Suspense>} />
+                                        <Route path="tags" element={<Suspense fallback={<PageLoader />}><MarketingTags /></Suspense>} />
+                                        <Route path="guia" element={<Suspense fallback={<PageLoader />}><MarketingGuide /></Suspense>} />
                                     </Route>
                                 </Route>
 

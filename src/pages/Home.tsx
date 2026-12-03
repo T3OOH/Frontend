@@ -113,11 +113,11 @@ export function Home() {
                         </form>
 
                         <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
-                            <Link to="/mapa" className="group inline-flex items-center gap-2 font-medium text-ink-100 hover:text-brand-neon">
+                            <Link data-track="home_hero_mapa" to="/mapa" className="group inline-flex items-center gap-2 font-medium text-ink-100 hover:text-brand-neon">
                                 Ver painéis no mapa
                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.75} aria-hidden="true" />
                             </Link>
-                            <Link to="/contato" className="text-ink-400 underline-offset-4 hover:text-ink-100 hover:underline">Falar com o comercial</Link>
+                            <Link data-track="home_hero_contato" to="/contato" className="text-ink-400 underline-offset-4 hover:text-ink-100 hover:underline">Falar com o comercial</Link>
                         </div>
                     </motion.div>
 
@@ -149,7 +149,7 @@ export function Home() {
                             <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-ink-400">Inventário</p>
                             <h2 className="text-4xl font-light uppercase leading-none tracking-tight text-ink-100 md:text-6xl">Pontos em destaque</h2>
                         </div>
-                        <Link to="/servicos" className="group inline-flex items-center gap-2 text-sm font-medium text-ink-100 hover:text-brand-neon">
+                        <Link data-track="home_catalogo" to="/servicos" className="group inline-flex items-center gap-2 text-sm font-medium text-ink-100 hover:text-brand-neon">
                             Ver catálogo completo
                             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
                         </Link>
@@ -251,7 +251,7 @@ export function Home() {
                         <p className="mt-6 max-w-[42ch] leading-relaxed text-ink-700">
                             O orçamento é calculado pela plataforma com os preços oficiais de cada ponto. Sem planilha, sem idas e vindas por e-mail.
                         </p>
-                        <Link to="/mapa" className="mt-8 inline-flex items-center gap-2 bg-ink-950 px-6 py-3.5 text-sm font-semibold text-ink-100 transition-colors hover:bg-ink-800 active:translate-y-px">
+                        <Link data-track="home_faixa_mapa" to="/mapa" className="mt-8 inline-flex items-center gap-2 bg-ink-950 px-6 py-3.5 text-sm font-semibold text-ink-100 transition-colors hover:bg-ink-800 active:translate-y-px">
                             Começar pelo mapa <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </Link>
                     </div>
@@ -278,10 +278,10 @@ export function Home() {
 
             {/* ============================ CHAMADA FINAL (seção laranja) ============================ */}
             <CtaBand title={<>Pronto para<br />aparecer?</>}>
-                <Link to="/mapa" className={btnDark}>
+                <Link data-track="home_rodape_mapa" to="/mapa" className={btnDark}>
                     Montar meu pacote <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
-                <Link to="/contato" className={btnOnOrange}>Falar com o comercial</Link>
+                <Link data-track="home_rodape_contato" to="/contato" className={btnOnOrange}>Falar com o comercial</Link>
             </CtaBand>
         </>
     );

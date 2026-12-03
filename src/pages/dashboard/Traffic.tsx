@@ -19,7 +19,7 @@ interface Summary {
     devices: { device: string; sessions: number }[];
     campaigns: { campaign: string; source: string; sessions: number }[];
     leads: {
-        id: string; kind: LeadKind; kindLabel: string; name: string; email: string | null; company: string | null; value: number | null;
+        id: string; kind: LeadKind; kindLabel: string; name: string | null; email: string | null; company: string | null; value: number | null;
         createdAt: string; source: string; medium: string | null; campaign: string | null; landingPage: string | null; referrer: string | null;
     }[];
 }
@@ -187,16 +187,23 @@ function CampaignLink() {
 
 // ============================ PÁGINA ============================
 
-function exportCsv(s: Summary) {
-    const head = ['Data', 'Tipo', 'Nome', 'E-mail', 'Empresa', 'Valor', 'Origem', 'Meio', 'Campanha', 'Página de entrada', 'Site de origem'];
+function exportCsv(s: Summary, semDadosPessoais: boolean) {
+    // Na área de Marketing (agência) a API já manda os leads sem nome, e-mail e empresa: as colunas saem do arquivo
+    const head = ['Data', 'Tipo', ...(semDadosPessoais ? [] : ['Nome', 'E-mail', 'Empresa']), 'Valor', 'Origem', 'Meio', 'Campanha', 'Página de entrada', 'Site de origem'];
     const rows = s.leads.map((l) => [
-        new Date(l.createdAt).toLocaleString('pt-BR'), l.kindLabel, l.name, l.email ?? '', l.company ?? '', l.value != null ? String(l.value).replace('.', ',') : '',
+        new Date(l.createdAt).toLocaleString('pt-BR'), l.kindLabel, ...(semDadosPessoais ? [] : [l.name ?? '', l.email ?? '', l.company ?? '']),
+        l.value != null ? String(l.value).replace('.', ',') : '',
         sourceName(l.source), mediumName(l.medium), l.campaign ?? '', l.landingPage ?? '', l.referrer ?? '',
     ]);
     downloadCsv(`leads-origem-${s.days}dias-${new Date().toISOString().slice(0, 10)}.csv`, head, rows);
 }
 
-export function Traffic() {
+/**
+ * Tráfego e origem dos leads. Usada na Gestão e no painel de Marketing (agência de tráfego);
+ * no Marketing os leads chegam sem dados pessoais e a tabela mostra só tipo, valor e origem.
+ */
+export function Traffic({ area = 'Gestão' }: { area?: 'Gestão' | 'Marketing' }) {
+    const semDadosPessoais = area === 'Marketing';
     const [days, setDays] = useState<(typeof PERIODS)[number]>(30);
     const [data, setData] = useState<Summary | null>(null);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -222,7 +229,7 @@ export function Traffic() {
 
     return (
         <CrmPage
-            eyebrow="Gestão"
+            eyebrow={area}
             title="Tráfego e origem dos leads"
             description="De onde vêm as visitas do site, o que as pessoas olham e quais canais trazem orçamentos."
             wide
@@ -237,7 +244,7 @@ export function Traffic() {
                         ))}
                     </div>
                     <button type="button" onClick={load} className={crmBtn.icon} aria-label="Atualizar"><RefreshCw className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => data && exportCsv(data)} disabled={!data?.leads.length} className={crmBtn.secondary}>
+                    <button type="button" onClick={() => data && exportCsv(data, semDadosPessoais)} disabled={!data?.leads.length} className={crmBtn.secondary}>
                         <Download className="h-4 w-4" aria-hidden="true" /> Exportar leads (CSV)
                     </button>
                 </div>
@@ -341,7 +348,7 @@ export function Traffic() {
                                         <tr className="border-b border-brand-border text-left text-xs text-brand-muted">
                                             <th className="px-5 py-3 font-normal">Quando</th>
                                             <th className="px-3 py-3 font-normal">Tipo</th>
-                                            <th className="px-3 py-3 font-normal">Quem</th>
+                                            <th className="px-3 py-3 font-normal">{semDadosPessoais ? 'Valor' : 'Quem'}</th>
                                             <th className="px-3 py-3 font-normal">Origem</th>
                                             <th className="px-3 py-3 font-normal">Campanha</th>
                                             <th className="px-5 py-3 font-normal">Entrou por</th>
@@ -353,8 +360,14 @@ export function Traffic() {
                                                 <td className="whitespace-nowrap px-5 py-3 font-mono text-xs text-brand-muted">{dateTime(l.createdAt)}</td>
                                                 <td className="px-3 py-3"><Badge tone={l.kind === 'QUOTE' || l.kind === 'ORDER' || l.kind === 'SOLUTION' ? 'accent' : 'neutral'}>{l.kindLabel}</Badge></td>
                                                 <td className="max-w-[220px] px-3 py-3">
-                                                    <p className="truncate text-brand-text">{l.name}</p>
-                                                    <p className="truncate text-xs text-brand-muted">{[l.company, l.value != null ? formatBRL(l.value) : null].filter(Boolean).join(' · ') || l.email}</p>
+                                                    {semDadosPessoais ? (
+                                                        <p className="truncate text-brand-text">{l.value != null ? formatBRL(l.value) : <span className="text-brand-muted">—</span>}</p>
+                                                    ) : (
+                                                        <>
+                                                            <p className="truncate text-brand-text">{l.name}</p>
+                                                            <p className="truncate text-xs text-brand-muted">{[l.company, l.value != null ? formatBRL(l.value) : null].filter(Boolean).join(' · ') || l.email}</p>
+                                                        </>
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     <span className={l.source === 'sem registro' ? 'text-brand-muted' : 'text-brand-text'}>{sourceName(l.source)}</span>

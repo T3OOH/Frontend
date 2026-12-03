@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import { trackCart } from '@/lib/tags';
 import { parseImpacts } from '@/lib/impacts';
 
 export interface Panel {
@@ -44,6 +45,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }, [cart]);
 
     const toggleInCart = (panel: Panel) => {
+        // Funil para a agência de tráfego (dataLayer)
+        trackCart(cart.some((item) => item.id === panel.id) ? 'remove' : 'add', panel);
         setCart((prev) => {
             const exists = prev.some(item => item.id === panel.id);
             return exists ? prev.filter(item => item.id !== panel.id) : [...prev, panel];

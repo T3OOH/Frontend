@@ -28,6 +28,8 @@ export function CommandPalette({ open, onClose, links }: { open: boolean; onClos
     const { user } = useAuth();
     const { theme } = useTheme();
     const isManagement = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+    // A agência (MARKETING) não acessa clientes nem negócios: a busca fica com páginas e painéis
+    const isMarketing = user?.role === 'MARKETING';
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
     const [records, setRecords] = useState<Item[] | null>(null);
@@ -41,7 +43,8 @@ export function CommandPalette({ open, onClose, links }: { open: boolean; onClos
         requestAnimationFrame(() => inputRef.current?.focus());
         if (records) return;
         // Cada fonte é opcional: se uma falhar, as outras continuam na busca
-        Promise.allSettled([crmService.getClients(), crmService.getDeals(), panelsService.getAllPanels()]).then(([c, d, p]) => {
+        const none = Promise.resolve([] as never[]);
+        Promise.allSettled([isMarketing ? none : crmService.getClients(), isMarketing ? none : crmService.getDeals(), panelsService.getAllPanels()]).then(([c, d, p]) => {
             const clients = c.status === 'fulfilled' ? c.value : [];
             const deals = d.status === 'fulfilled' ? d.value : [];
             const panels = p.status === 'fulfilled' ? p.value : [];
@@ -61,7 +64,7 @@ export function CommandPalette({ open, onClose, links }: { open: boolean; onClos
                 })),
             ]);
         });
-    }, [open, records, isManagement]);
+    }, [open, records, isManagement, isMarketing]);
 
     const pages: Item[] = useMemo(() => links.map((l) => ({ id: `n-${l.to}`, group: 'Ir para', label: l.label, icon: l.icon ?? FileText, to: l.to, text: norm(l.label) })), [links]);
 

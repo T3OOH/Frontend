@@ -17,17 +17,17 @@ import { btnPrimary } from '@/lib/ui';
 
 export function Login() {
     const navigate = useNavigate();
-    const { signIn, isAuthenticated } = useAuth(); 
+    const { signIn, isAuthenticated, user } = useAuth();
     const toast = useToast();
 
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
     const [remember, setRemember] = useState(true);
     const captchaRef = useRef<ReCAPTCHA>(null);
 
-    // Redireciona se já estiver logado
+    // Redireciona se já estiver logado (a agência de tráfego vai direto para o painel de Marketing)
     useEffect(() => {
-        if (isAuthenticated) navigate('/', { replace: true });
-    }, [isAuthenticated, navigate]);
+        if (isAuthenticated) navigate(user?.role === 'MARKETING' ? '/marketing' : '/', { replace: true });
+    }, [isAuthenticated, navigate, user?.role]);
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
         resolver: zodResolver(loginSchema),

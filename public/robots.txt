@@ -9,6 +9,7 @@ Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /dashboard
 Disallow: /crm
+Disallow: /marketing
 Disallow: /perfil
 Disallow: /atualizar-senha
 Disallow: /seguranca
@@ -29,6 +30,7 @@ Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /dashboard
 Disallow: /crm
+Disallow: /marketing
 Disallow: /perfil
 Disallow: /atualizar-senha
 Disallow: /seguranca

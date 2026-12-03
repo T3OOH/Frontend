@@ -48,7 +48,17 @@ const safe = <T,>(fn: () => T, fallback: T): T => { try { return fn(); } catch {
 const clip = (v: string | null | undefined, max = 150) => (v ? v.trim().slice(0, max) : null);
 
 // LGPD: estatística só depois do "Entendi" (antes contava até a pessoa escolher)
-export const trackingAllowed = () => safe(() => localStorage.getItem(CONSENT_KEY) === 'acknowledged', false);
+// Estatística própria: "Aceitar todos" (all), só estatística (stats) ou o "Entendi" do aviso antigo (acknowledged)
+export const trackingAllowed = () => safe(() => ['acknowledged', 'stats', 'all'].includes(localStorage.getItem(CONSENT_KEY) ?? ''), false);
+
+/**
+ * Apelidos de utm_source vindos das plataformas de anúncio (ex.: {{site_source_name}} do Meta manda fb/ig/an/msg)
+ * → o mesmo nome usado no resto do painel de tráfego.
+ */
+const SOURCE_ALIAS: Record<string, string> = {
+    fb: 'facebook', ig: 'instagram', an: 'meta-audience-network', msg: 'messenger', th: 'threads',
+    'facebook.com': 'facebook', 'instagram.com': 'instagram', adwords: 'google', googleads: 'google', 'google-ads': 'google',
+};
 
 /** Origem desta chegada ao site (sem UTM e sem referência externa = "direto"). */
 function currentTouch(): Touch {
@@ -61,7 +71,8 @@ function currentTouch(): Touch {
     const base = { campaign: clip(q.get('utm_campaign')), term: clip(q.get('utm_term')), content: clip(q.get('utm_content')), referrer: refHost, landingPage, at };
 
     if (q.get('utm_source')) {
-        return { ...base, source: clip(q.get('utm_source'), 80)!.toLowerCase(), medium: clip(q.get('utm_medium'), 80)?.toLowerCase() ?? 'campanha' };
+        const raw = clip(q.get('utm_source'), 80)!.toLowerCase();
+        return { ...base, source: SOURCE_ALIAS[raw] ?? raw, medium: clip(q.get('utm_medium'), 80)?.toLowerCase() ?? 'campanha' };
     }
     if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) return { ...base, source: 'google', medium: 'anuncio' };
     if (q.get('fbclid')) return { ...base, source: refHost?.includes('instagram') ? 'instagram' : 'facebook', medium: 'social' };

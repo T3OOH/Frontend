@@ -1,0 +1,303 @@
+import { api } from '@/lib/axios';
+import { readSession } from '@/lib/session';
+
+/**
+ * Tags de marketing da agência de tráfego (Google Tag Manager) e a camada de dados (dataLayer) do site.
+ *
+ *  - O GTM só carrega com "Aceitar todos" no aviso de cookies (LGPD), nas páginas públicas e nunca para a equipe
+ *    logada (gestão, comercial e marketing não inflam as campanhas).
+ *  - O ID do contêiner vem da API (GET /analytics/tags) e é trocado no painel de Marketing, sem deploy.
+ *  - Login, senhas, conta e áreas internas nunca rodam código de terceiros: se o GTM já estava na página e a pessoa
+ *    vai para uma delas, a página recarrega sem ele. Eventos dessas páginas (ex.: cadastro concluído) esperam numa fila
+ *    da aba e vão para o dataLayer na próxima página pública.
+ *  - Eventos com nomes do GA4 (generate_lead, sign_up, add_to_cart...) e sem dados pessoais (nada de nome, e-mail
+ *    ou telefone). Catálogo completo: painel de Marketing > Tags e eventos (MARKETING_EVENTS abaixo).
+ */
+
+declare global {
+    interface Window { dataLayer?: unknown[] }
+}
+
+export const CONSENT_KEY = 't3-cookie-consent';
+/**
+ * Escolhas do aviso: "all" (estatística + anúncios), "stats" (só estatística própria), "essential".
+ * "acknowledged" é o "Entendi" do aviso antigo (só estatística): essas pessoas veem o aviso novo uma vez.
+ */
+export type Consent = 'all' | 'stats' | 'acknowledged' | 'essential';
+
+const PENDING_KEY = '@t3:tags-pendentes';
+const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/;
+const STAFF = new Set(['ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING']);
+
+/** Páginas sem nenhuma tag de terceiro: login, senhas, conta e áreas internas. */
+export const SEM_TAGS = /^\/(login|cadastro|recuperar-senha|atualizar-senha|seguranca|dashboard|crm|marketing|reuniao|perfil|assinatura)(\/|$)/;
+
+const safe = <T,>(fn: () => T, fallback: T): T => { try { return fn(); } catch { return fallback; } };
+
+export const readConsent = () => safe(() => localStorage.getItem(CONSENT_KEY) as Consent | null, null);
+export const adsAllowed = () => readConsent() === 'all';
+const isStaff = () => STAFF.has(String(readSession()?.user?.role ?? ''));
+const dl = () => (window.dataLayer = window.dataLayer || []);
+
+/** Comando do Consent Mode (o GTM só reconhece o objeto `arguments`, não um array). */
+function gtag(..._args: unknown[]) {
+    // eslint-disable-next-line prefer-rest-params
+    dl().push(arguments);
+}
+
+let consentSent = false;
+/** Consent Mode v2: tudo negado por padrão e liberado só porque a pessoa aceitou. */
+function sendConsent() {
+    if (consentSent) return;
+    consentSent = true;
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+}
+
+type Payload = Record<string, unknown> & { event: string };
+
+const readQueue = () => safe(() => JSON.parse(sessionStorage.getItem(PENDING_KEY) || '[]') as Payload[], []);
+function enqueue(p: Payload) {
+    safe(() => sessionStorage.setItem(PENDING_KEY, JSON.stringify([...readQueue(), p].slice(-20))), undefined);
+}
+function flushQueue() {
+    const pending = readQueue();
+    safe(() => sessionStorage.removeItem(PENDING_KEY), undefined);
+    for (const p of pending) dl().push(p);
+}
+
+let gtmLoaded = false;
+
+/**
+ * Evento para o dataLayer (o GTM decide o que fazer com ele).
+ * Sem consentimento de anúncios ou com a equipe logada, nada acontece.
+ */
+export function trackEvent(event: string, params: Record<string, unknown> = {}) {
+    if (typeof window === 'undefined' || !adsAllowed() || isStaff()) return;
+    const payload: Payload = { event, ...params };
+    // Página sem tags: guarda para a próxima página pública (o GTM não roda aqui)
+    if (!gtmLoaded && SEM_TAGS.test(window.location.pathname)) return enqueue(payload);
+    sendConsent();
+    dl().push(payload);
+}
+
+let loading = false;
+/** Carrega o contêiner do GTM se houver um configurado e tudo permitir. Pode ser chamada a cada página. */
+export async function loadTags() {
+    if (gtmLoaded || loading || typeof window === 'undefined') return;
+    if (!adsAllowed() || isStaff() || SEM_TAGS.test(window.location.pathname)) return;
+    loading = true;
+    try {
+        const { data } = await api.get<{ gtmId: string | null }>('/analytics/tags');
+        const id = data?.gtmId;
+        if (!id || !GTM_ID.test(id) || gtmLoaded) return;
+        sendConsent();
+        dl().push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        flushQueue();
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+        document.head.appendChild(script);
+        gtmLoaded = true;
+    } catch {
+        /* sem API ou bloqueador de anúncios: o site segue normal */
+    } finally {
+        loading = false;
+    }
+}
+
+/** Espera o navegador ficar livre antes de carregar (não pesa na abertura da página). */
+export function loadTagsWhenIdle() {
+    if (typeof window === 'undefined' || gtmLoaded || !adsAllowed()) return;
+    const run = () => { void loadTags(); };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+    else setTimeout(run, 2000);
+}
+
+/**
+ * Antes de mostrar uma página sem tags: se o GTM está carregado, recarrega a página para tirar o código de terceiros
+ * (login e senhas nunca ficam expostos a ele). Devolve true quando vai recarregar.
+ */
+export function leavingToProtectedPage(path: string) {
+    if (!gtmLoaded || !SEM_TAGS.test(path)) return false;
+    window.location.replace(path + window.location.search + window.location.hash);
+    return true;
+}
+
+const pushPageview = (path: string) => trackEvent('virtual_page_view', {
+    page_path: path,
+    page_location: window.location.origin + path,
+    page_title: document.title,
+});
+
+let lastPath = '';
+/** Página vista no site (o site é de página única: o GTM não percebe a troca de página sozinho). */
+export function trackPageview(path: string) {
+    if (path === lastPath) return;
+    lastPath = path;
+    // Espera o título da página nova (react-helmet, depois do carregamento sob demanda), no máximo 1,5 s
+    const before = document.title;
+    let tries = 0;
+    const wait = () => {
+        if (path !== lastPath) return; // já mudou de página de novo
+        if (document.title !== before || ++tries >= 15) pushPageview(path);
+        else setTimeout(wait, 100);
+    };
+    setTimeout(wait, 100);
+}
+
+/** Cookies das ferramentas de anúncio e análise (Google, Meta) apagados quando a pessoa retira o consentimento. */
+function clearAdCookies() {
+    const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|_gid|_gat|_gcl|_fbp|_fbc|_uet|_clck|_clsk|_tt_|_ttp)/.test(n));
+    const host = window.location.hostname;
+    const domains = ['', host, `.${host}`, `.${host.split('.').slice(-3).join('.')}`];
+    for (const name of names) for (const d of domains) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? `; domain=${d}` : ''}`;
+    }
+}
+
+/** Grava a escolha do aviso de cookies e aplica na hora. */
+export function saveConsent(value: Consent) {
+    const before = readConsent();
+    safe(() => localStorage.setItem(CONSENT_KEY, value), undefined);
+    if (value === 'all') {
+        // Conta a página em que a pessoa aceitou (antes do aceite nada foi enviado)
+        if (before !== 'all') pushPageview(window.location.pathname);
+        loadTagsWhenIdle();
+        return;
+    }
+    if (before === 'all') {
+        clearAdCookies();
+        // O GTM não sai da memória sozinho: recarrega a página sem ele
+        if (gtmLoaded) {
+            gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+            window.location.reload();
+        }
+    }
+}
+
+// ============================ EVENTOS AUTOMÁTICOS ============================
+
+const isWhatsApp = (href: string) => /(^|\/\/)(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//.test(href);
+const ownHost = (host: string) => host === window.location.host || /(^|\.)t3led\.com\.br$/.test(host);
+
+/** Tipo do lead pelo endereço da API que recebeu o formulário. */
+const LEADS: [RegExp, string][] = [
+    [/^\/contacts\/?$/, 'contato'],
+    [/^\/crm\/deals\/checkout\/?$/, 'orcamento_mapa'],
+    [/^\/crm\/deals\/solution\/?$/, 'orcamento_solution'],
+    [/^\/orders\/?$/, 'pedido'],
+    [/^\/assistente\/encaminhar\/?$/, 'ia_t3'],
+];
+
+const valueOf = (data: Record<string, unknown> | undefined) => {
+    const quote = data?.quote as Record<string, unknown> | undefined;
+    const v = Number(quote?.finalValue ?? data?.totalValue ?? data?.expectedValue ?? NaN);
+    return Number.isFinite(v) && v > 0 ? { value: Math.round(v * 100) / 100, currency: 'BRL' } : {};
+};
+
+let installed = false;
+/**
+ * Liga uma vez: leads e cadastros enviados com sucesso, cliques em WhatsApp, telefone, e-mail, links externos,
+ * downloads e botões marcados com `data-track`.
+ */
+export function installTags() {
+    if (installed || typeof window === 'undefined') return;
+    installed = true;
+    // Uma vez por página, mesmo se o módulo for carregado de novo (recarga a quente no desenvolvimento)
+    const w = window as Window & { __t3Tags?: boolean };
+    if (w.__t3Tags) return;
+    w.__t3Tags = true;
+
+    // Envio concluído (resposta 2xx), nunca a tentativa
+    api.interceptors.response.use((response) => {
+        const { config, data } = response;
+        if (config?.method === 'post') {
+            const url = String(config.url ?? '').split('?')[0];
+            const lead = LEADS.find(([re]) => re.test(url));
+            if (lead) {
+                const extra = lead[1] === 'ia_t3' ? { ia_destino: data?.destino ?? null } : {};
+                trackEvent('generate_lead', { lead_type: lead[1], lead_id: data?.id ?? data?.protocolo ?? null, ...valueOf(data), ...extra });
+            } else if (/^\/auth\/register\/?$/.test(url)) {
+                trackEvent('sign_up', { method: 'email' });
+            } else if (/^\/auth\/google\/?$/.test(url) && data?.created) {
+                trackEvent('sign_up', { method: 'google' });
+            }
+        }
+        return response;
+    });
+
+    document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        const marked = target?.closest?.('[data-track]') as HTMLElement | null;
+        if (marked) {
+            trackEvent('cta_click', { cta: marked.dataset.track, cta_text: (marked.textContent ?? '').trim().slice(0, 60) || null, page_path: window.location.pathname });
+        }
+        const link = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+        if (!link) return;
+        const href = link.href;
+        if (isWhatsApp(href)) return trackEvent('whatsapp_click', { page_path: window.location.pathname });
+        if (href.startsWith('tel:')) return trackEvent('phone_click', { page_path: window.location.pathname });
+        if (href.startsWith('mailto:')) return trackEvent('email_click', { page_path: window.location.pathname });
+        const url = safe(() => new URL(href), null);
+        if (!url) return;
+        if (/\.(pdf|zip|msi|docx?|xlsx?|pptx?)$/i.test(url.pathname)) {
+            trackEvent('file_download', { file_name: url.pathname.split('/').pop(), link_domain: url.host });
+        } else if (/^https?:$/.test(url.protocol) && !ownHost(url.host)) {
+            trackEvent('outbound_click', { link_domain: url.host.replace(/^www\./, ''), page_path: window.location.pathname });
+        }
+    }, true);
+
+    // Botões que abrem o WhatsApp por window.open (ex.: "Falar com o consultor")
+    const open = window.open.bind(window);
+    window.open = (url?: string | URL, ...rest) => {
+        if (url && isWhatsApp(String(url))) trackEvent('whatsapp_click', { page_path: window.location.pathname });
+        return open(url, ...rest);
+    };
+}
+
+// ============================ COMÉRCIO (painéis) ============================
+
+interface PanelLike { id: string; name: string; city?: string; price?: number | string }
+const item = (p: PanelLike) => ({ item_id: p.id, item_name: p.name, item_category: p.city ?? null, price: Number(p.price) || 0, quantity: 1 });
+
+/** Painel colocado ou tirado da seleção (carrinho). */
+export function trackCart(action: 'add' | 'remove', panel: PanelLike) {
+    trackEvent(action === 'add' ? 'add_to_cart' : 'remove_from_cart', { currency: 'BRL', value: Number(panel.price) || 0, items: [item(panel)] });
+}
+
+/** Detalhe de um painel aberto (mapa ou catálogo). */
+export function trackViewPanel(panel: PanelLike) {
+    trackEvent('view_item', { currency: 'BRL', value: Number(panel.price) || 0, items: [item(panel)] });
+}
+
+/** Abriu o formulário de orçamento/pedido com os painéis escolhidos. */
+export function trackBeginCheckout(panels: PanelLike[], origem: 'mapa' | 'catalogo') {
+    trackEvent('begin_checkout', { checkout_origin: origem, currency: 'BRL', value: panels.reduce((s, p) => s + (Number(p.price) || 0), 0), items: panels.map(item) });
+}
+
+// ============================ CATÁLOGO PARA A AGÊNCIA ============================
+
+export interface MarketingEvent {
+    event: string;
+    when: string;
+    params: string;
+    conversion?: boolean;
+}
+
+/** Eventos que o site envia ao dataLayer (mostrados no painel de Marketing > Tags e eventos). */
+export const MARKETING_EVENTS: MarketingEvent[] = [
+    { event: 'virtual_page_view', when: 'Cada página vista (o site troca de página sem recarregar).', params: 'page_path, page_location, page_title' },
+    { event: 'generate_lead', when: 'Formulário enviado com sucesso: contato, orçamento pelo mapa, orçamento T3 Solution, pedido pelo catálogo ou encaminhamento pela IA T3.', params: 'lead_type (contato | orcamento_mapa | orcamento_solution | pedido | ia_t3), lead_id, value e currency (quando há valor), ia_destino', conversion: true },
+    { event: 'sign_up', when: 'Conta criada (e-mail ou Google). Vai para o dataLayer na página pública seguinte.', params: 'method (email | google)', conversion: true },
+    { event: 'whatsapp_click', when: 'Clique que abre o WhatsApp (link ou botão).', params: 'page_path', conversion: true },
+    { event: 'phone_click', when: 'Clique em telefone (tel:).', params: 'page_path', conversion: true },
+    { event: 'email_click', when: 'Clique em e-mail (mailto:).', params: 'page_path' },
+    { event: 'view_item', when: 'Detalhe de um painel aberto no mapa.', params: 'items[] (item_id, item_name, item_category = cidade, price), value, currency' },
+    { event: 'add_to_cart', when: 'Painel adicionado à seleção.', params: 'items[], value, currency' },
+    { event: 'remove_from_cart', when: 'Painel tirado da seleção.', params: 'items[], value, currency' },
+    { event: 'begin_checkout', when: 'Formulário de orçamento/pedido aberto com os painéis escolhidos.', params: 'checkout_origin (mapa | catalogo), items[], value, currency' },
+    { event: 'cta_click', when: 'Clique num botão principal marcado no site (ex.: "Monte sua campanha").', params: 'cta, cta_text, page_path' },
+    { event: 'outbound_click', when: 'Clique em link para outro site.', params: 'link_domain, page_path' },
+    { event: 'file_download', when: 'Download de arquivo (PDF, planilha, instalador).', params: 'file_name, link_domain' },
+];
