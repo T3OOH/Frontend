@@ -1,6 +1,6 @@
 import { api } from '../lib/axios';
 
-export type UserRole = 'USER' | 'ADMIN' | 'MANAGER' | 'COMERCIAL' | 'COMPANY';
+export type UserRole = 'USER' | 'ADMIN' | 'MANAGER' | 'COMERCIAL' | 'COMPANY' | 'MARKETING';
 
 export interface UserData {
     id: string;

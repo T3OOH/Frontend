@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Briefcase, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, Briefcase, LayoutDashboard, LogOut, Megaphone, Menu, User as UserIcon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAvatarClass } from '@/contexts/ThemeContext';
@@ -19,6 +19,7 @@ const ROLE_LABEL: Record<string, string> = {
     ADMIN: 'Gestor',
     MANAGER: 'Gestor',
     COMERCIAL: 'Comercial',
+    MARKETING: 'Marketing',
     USER: 'Cliente',
     COMPANY: 'Cliente',
 };
@@ -74,6 +75,7 @@ export function Header() {
     const accountLinks = [
         ...(role === 'ADMIN' || role === 'MANAGER' ? [{ label: 'Gestão T3', path: '/dashboard', icon: LayoutDashboard }] : []),
         ...(role === 'ADMIN' || role === 'MANAGER' || role === 'COMERCIAL' ? [{ label: 'CRM comercial', path: '/crm', icon: Briefcase }] : []),
+        ...(role === 'ADMIN' || role === 'MANAGER' || role === 'MARKETING' ? [{ label: 'Painel de Marketing', path: '/marketing', icon: Megaphone }] : []),
         // Todo perfil de acesso tem a própria página: dados e aparência do site
         { label: 'Meu perfil', path: '/perfil', icon: UserIcon },
     ];
@@ -173,6 +175,7 @@ export function Header() {
                         </div>
                     )}
                     <Link
+                        data-track="cabecalho_mapa"
                         to="/mapa"
                         onMouseEnter={() => prefetchMap('/mapa')}
                         className="inline-flex items-center gap-1.5 bg-brand-neon px-4 py-2.5 text-sm font-semibold text-ink-950 transition-transform hover:bg-brand-neonHover active:scale-[0.98]"
@@ -227,7 +230,7 @@ export function Header() {
                         </nav>
 
                         <div className="flex flex-col gap-3 px-4 py-8">
-                            <Link to="/mapa" className="bg-brand-neon px-5 py-3.5 text-center text-sm font-semibold text-ink-950 active:scale-[0.98]">
+                            <Link data-track="menu_celular_mapa" to="/mapa" className="bg-brand-neon px-5 py-3.5 text-center text-sm font-semibold text-ink-950 active:scale-[0.98]">
                                 Solicitar orçamento
                             </Link>
                             {!isAuthenticated ? (

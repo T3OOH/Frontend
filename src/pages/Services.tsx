@@ -13,6 +13,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { pricingService, describeCoupon, Quote } from '@/services/pricing.service';
 import { Seo } from '@/components/Seo';
 import { AvisoPrivacidade } from '@/components/AvisoPrivacidade';
+import { trackBeginCheckout, trackViewPanel } from '@/lib/tags';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { parseImpacts, formatImpacts } from '@/lib/impacts';
 import { btnGhost, btnPrimary, eyebrow } from '@/lib/ui';
@@ -52,6 +53,11 @@ export function Services() {
     useEscapeKey(Boolean(selectedPanel) || isSidebarOpen, () => { setSelectedPanel(null); setIsSidebarOpen(false); });
 
     const [checkoutStep, setCheckoutStep] = useState<'cart' | 'crm' | 'success'>('cart');
+    // Funil para a agência de tráfego (dataLayer): painel aberto e formulário de pedido aberto
+    useEffect(() => { if (selectedPanel) trackViewPanel(selectedPanel); }, [selectedPanel?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        if (checkoutStep === 'crm' && cart.length) trackBeginCheckout(cart, 'catalogo');
+    }, [checkoutStep]); // eslint-disable-line react-hooks/exhaustive-deps
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Estado Global de Meses para o Carrinho Inteiro

@@ -11,12 +11,13 @@ import { CustomSelect } from '@/components/CustomSelect';
 
 type Filter = 'ALL' | 'TEAM' | UserRole;
 
-const ROLES: UserRole[] = ['ADMIN', 'MANAGER', 'COMERCIAL', 'COMPANY', 'USER'];
-const TEAM: UserRole[] = ['ADMIN', 'MANAGER', 'COMERCIAL'];
+const ROLES: UserRole[] = ['ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING', 'COMPANY', 'USER'];
+const TEAM: UserRole[] = ['ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING'];
 const HINT: Record<UserRole, string> = {
     ADMIN: 'Acesso total, inclusive a outros administradores.',
     MANAGER: 'Painel de gestão e CRM.',
     COMERCIAL: 'Somente o CRM, com a própria carteira.',
+    MARKETING: 'Agência de tráfego: só o painel de Marketing (tráfego sem dados pessoais, links de campanha e tags).',
     COMPANY: 'Conta de empresa anunciante.',
     USER: 'Cliente do site.',
 };
@@ -78,7 +79,7 @@ export function Users() {
         }
     };
 
-    const tabs: Filter[] = ['TEAM', 'ALL', 'ADMIN', 'MANAGER', 'COMERCIAL', 'COMPANY', 'USER'];
+    const tabs: Filter[] = ['TEAM', 'ALL', 'ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING', 'COMPANY', 'USER'];
 
     return (
         <CrmPage eyebrow="Acessos" title="Usuários" description="Quem entra no painel e no CRM. A mudança de papel vale no próximo login da pessoa.">

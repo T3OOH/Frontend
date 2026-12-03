@@ -218,8 +218,8 @@ export function UserProfile() {
     const { addToast } = useToast();
     const { user } = useAuth();
     const avatarClass = useAvatarClass();
-    // Equipe (gestão e comercial) não faz orçamentos pelo site: vê dados e aparência
-    const isStaff = user?.role === 'ADMIN' || user?.role === 'MANAGER' || user?.role === 'COMERCIAL';
+    // Equipe (gestão, comercial e marketing) não faz orçamentos pelo site: vê dados e aparência
+    const isStaff = user?.role === 'ADMIN' || user?.role === 'MANAGER' || user?.role === 'COMERCIAL' || user?.role === 'MARKETING';
     const [tab, setTab] = useState<'data' | 'orders' | 'appearance' | 'security'>(() =>
         // Links de e-mail podem abrir direto na segurança ou nos orçamentos (/perfil?aba=seguranca|orcamentos)
         ({ seguranca: 'security', orcamentos: 'orders' } as const)[new URLSearchParams(window.location.search).get('aba') as 'seguranca' | 'orcamentos'] ?? 'data');

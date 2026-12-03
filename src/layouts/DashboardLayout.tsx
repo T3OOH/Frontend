@@ -1,4 +1,4 @@
-import { BarChart3, Building2, FileBarChart, Gauge, ScrollText, Images, LayoutDashboard, List, Map as MapIcon, ShoppingCart, Users } from 'lucide-react';
+import { BarChart3, Building2, FileBarChart, Gauge, ScrollText, Images, LayoutDashboard, List, Map as MapIcon, Megaphone, ShoppingCart, Users } from 'lucide-react';
 import { AppShell, ShellNavItem } from './AppShell';
 
 /** Menu da gestão em grupos: acompanhar, vender, catálogo e empresa. */
@@ -8,6 +8,8 @@ const NAV: ShellNavItem[] = [
     { group: 'Acompanhamento', to: '/dashboard/relatorios', label: 'Relatórios', icon: FileBarChart },
     { group: 'Vendas', to: '/dashboard/pedidos', label: 'Pedidos do site', icon: ShoppingCart },
     { group: 'Vendas', to: '/dashboard/trafego', label: 'Tráfego e leads', short: 'Tráfego', icon: BarChart3 },
+    // Painel da agência de tráfego: a gestão define ali o contêiner do Google Tag Manager
+    { group: 'Vendas', to: '/marketing/tags', label: 'Marketing e tags (GTM)', short: 'Marketing', icon: Megaphone },
     { group: 'Catálogo', to: '/dashboard/paineis', label: 'Painéis', icon: List },
     { group: 'Catálogo', to: '/dashboard/mapa', label: 'Mapa', icon: MapIcon },
     { group: 'Catálogo', to: '/dashboard/solution', label: 'T3 Solution', icon: Images },
