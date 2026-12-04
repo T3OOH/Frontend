@@ -1,5 +1,5 @@
 import { api } from '@/lib/axios';
-import { readSession } from '@/lib/session';
+import { isStaffSession as isStaff } from '@/lib/session';
 
 /**
  * Tags de marketing da agência de tráfego (Google Tag Manager) e a camada de dados (dataLayer) do site.
@@ -27,7 +27,6 @@ export type Consent = 'all' | 'stats' | 'acknowledged' | 'essential';
 
 const PENDING_KEY = '@t3:tags-pendentes';
 const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/;
-const STAFF = new Set(['ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING']);
 
 /** Páginas sem nenhuma tag de terceiro: login, senhas, conta e áreas internas. */
 export const SEM_TAGS = /^\/(login|cadastro|recuperar-senha|atualizar-senha|seguranca|dashboard|crm|marketing|reuniao|perfil|assinatura)(\/|$)/;
@@ -36,7 +35,6 @@ const safe = <T,>(fn: () => T, fallback: T): T => { try { return fn(); } catch {
 
 export const readConsent = () => safe(() => localStorage.getItem(CONSENT_KEY) as Consent | null, null);
 export const adsAllowed = () => readConsent() === 'all';
-const isStaff = () => STAFF.has(String(readSession()?.user?.role ?? ''));
 const dl = () => (window.dataLayer = window.dataLayer || []);
 
 /** Comando do Consent Mode (o GTM só reconhece o objeto `arguments`, não um array). */

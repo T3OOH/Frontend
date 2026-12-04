@@ -60,6 +60,10 @@ export function readSession(): StoredSession | null {
     return s;
 }
 
+const STAFF_ROLES = new Set(['ADMIN', 'MANAGER', 'COMERCIAL', 'MARKETING']);
+/** Equipe logada (gestão, comercial, agência): fica fora das estatísticas do site e das tags de anúncio. */
+export const isStaffSession = () => STAFF_ROLES.has(String(readSession()?.user?.role ?? ''));
+
 function clearStorage() {
     safe(() => sessionStorage.removeItem(AUTH_STORAGE_KEY), undefined);
     safe(() => localStorage.removeItem(AUTH_STORAGE_KEY), undefined);

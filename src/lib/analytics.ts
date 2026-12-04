@@ -1,4 +1,5 @@
 import { api } from '@/lib/axios';
+import { isStaffSession } from '@/lib/session';
 
 /**
  * Estatísticas próprias e anônimas do site (sem cookies de terceiros, sem IP).
@@ -6,7 +7,8 @@ import { api } from '@/lib/axios';
  *  - origem: UTM, clique de anúncio (gclid/fbclid) ou site de onde a pessoa veio;
  *  - primeira origem: guardada no navegador por 90 dias para saber como a pessoa conheceu a T3.
  * Os formulários de lead (contato, orçamento, pedido e cadastro) levam a origem junto.
- * Quem escolhe "Só o essencial" no aviso de privacidade não é contado.
+ * Quem escolhe "Só o essencial" no aviso de privacidade não é contado, nem a equipe logada (gestão, comercial,
+ * agência) e as áreas internas: o painel de tráfego mostra só clientes.
  */
 
 export interface Touch {
@@ -129,10 +131,10 @@ const os = () => {
     return /Android/.test(ua) ? 'Android' : /iPhone|iPad|iOS/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Outro';
 };
 
-const INTERNAL = /^\/(dashboard|crm)(\/|$)/;
+const INTERNAL = /^\/(dashboard|crm|marketing|reuniao)(\/|$)/;
 
 function send(type: 'pageview' | 'whatsapp_click', path: string) {
-    if (!trackingAllowed() || INTERNAL.test(path)) return;
+    if (!trackingAllowed() || INTERNAL.test(path) || isStaffSession()) return;
     const { id, touch } = visit();
     api.post('/analytics/events', {
         type, path: path.slice(0, 300), sessionId: id,
