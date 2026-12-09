@@ -31,6 +31,7 @@ const Solution = lazy(() => import('@/pages/Solution').then(m => ({ default: m.S
 
 // Dashboard Views (Admin & Manager)
 const Indicators = lazy(() => import('@/pages/dashboard/Indicators').then(m => ({ default: m.Indicators })));
+const Leads = lazy(() => import('@/pages/dashboard/Leads').then(m => ({ default: m.Leads })));
 const Traffic = lazy(() => import('@/pages/dashboard/Traffic').then(m => ({ default: m.Traffic })));
 const Reports = lazy(() => import('@/pages/dashboard/Reports').then(m => ({ default: m.Reports })));
 const AuditLogPage = lazy(() => import('@/pages/dashboard/AuditLog').then(m => ({ default: m.AuditLogPage })));
@@ -178,6 +179,7 @@ export function AppRoutes() {
                                         <Route path="indicadores" element={<Suspense fallback={<PageLoader />}><Indicators /></Suspense>} />
                                         <Route path="registros" element={<Suspense fallback={<PageLoader />}><AuditLogPage /></Suspense>} />
                                         <Route path="trafego" element={<Suspense fallback={<PageLoader />}><Traffic /></Suspense>} />
+                                        <Route path="leads" element={<Suspense fallback={<PageLoader />}><Leads /></Suspense>} />
                                         <Route path="solution" element={<Suspense fallback={<PageLoader />}><SolutionManager /></Suspense>} />
                                         <Route path="aplicativo" element={<Suspense fallback={<PageLoader />}><DesktopApp /></Suspense>} />
                                         {/* A ROTA NOVA VAI AQUI DENTRO DO DASHBOARD */}
