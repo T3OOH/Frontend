@@ -133,7 +133,7 @@ const os = () => {
 
 const INTERNAL = /^\/(dashboard|crm|marketing|reuniao)(\/|$)/;
 
-function send(type: 'pageview' | 'whatsapp_click', path: string) {
+function send(type: 'pageview' | 'whatsapp_click' | 'phone_click' | 'email_click', path: string) {
     if (!trackingAllowed() || INTERNAL.test(path) || isStaffSession()) return;
     const { id, touch } = visit();
     api.post('/analytics/events', {
@@ -158,7 +158,7 @@ const isWhatsApp = (href: string) => /(^|\/\/)(wa\.me|api\.whatsapp\.com|web\.wh
 
 let installed = false;
 /**
- * Liga as estatísticas uma vez: cliques para o WhatsApp (links e janelas abertas pelo site)
+ * Liga as estatísticas uma vez: cliques para o WhatsApp (links e janelas abertas pelo site), telefone e e-mail
  * e a origem anexada aos envios de lead.
  */
 export function installAnalytics() {
@@ -168,7 +168,10 @@ export function installAnalytics() {
 
     document.addEventListener('click', (e) => {
         const link = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-        if (link && isWhatsApp(link.href)) send('whatsapp_click', window.location.pathname);
+        if (!link) return;
+        if (isWhatsApp(link.href)) send('whatsapp_click', window.location.pathname);
+        else if (link.href.startsWith('tel:')) send('phone_click', window.location.pathname);
+        else if (link.href.startsWith('mailto:')) send('email_click', window.location.pathname);
     }, true);
 
     // Botões que abrem o WhatsApp por window.open (ex.: "Falar com o consultor")

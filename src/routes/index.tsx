@@ -188,10 +188,11 @@ export function AppRoutes() {
                                     </Route>
                                 </Route>
 
-                                {/* PAINEL DE MARKETING (agência de tráfego; leads sem dados pessoais) */}
+                                {/* PAINEL DE MARKETING (agência de tráfego; dados de contato só na planilha de Leads) */}
                                 <Route element={<PrivateRoute allowedRoles={['ADMIN', 'MANAGER', 'MARKETING']} />}>
                                     <Route path="/marketing" element={<Suspense fallback={<PageLoader />}><MarketingLayout /></Suspense>}>
                                         <Route index element={<Suspense fallback={<PageLoader />}><Traffic area="Marketing" /></Suspense>} />
+                                        <Route path="leads" element={<Suspense fallback={<PageLoader />}><Leads area="Marketing" /></Suspense>} />
                                         <Route path="links" element={<Suspense fallback={<PageLoader />}><MarketingLinks /></Suspense>} />
                                         <Route path="tags" element={<Suspense fallback={<PageLoader />}><MarketingTags /></Suspense>} />
                                         <Route path="guia" element={<Suspense fallback={<PageLoader />}><MarketingGuide /></Suspense>} />

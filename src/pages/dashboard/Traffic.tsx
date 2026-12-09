@@ -7,7 +7,7 @@ import { CrmPage, Panel, Stat, Badge, EmptyState, Skeleton, Field } from '@/comp
 import { crmBtn, crmInput, formatBRL } from '@/components/app/tokens';
 import { CustomSelect } from '@/components/CustomSelect';
 
-type LeadKind = 'CONTACT' | 'QUOTE' | 'SOLUTION' | 'ORDER' | 'SIGNUP';
+type LeadKind = 'CONTACT' | 'CHAT' | 'QUOTE' | 'SOLUTION' | 'ORDER' | 'SIGNUP';
 
 interface Summary {
     days: number;
@@ -222,7 +222,7 @@ export function Traffic({ area = 'Gestão' }: { area?: 'Gestão' | 'Marketing' }
     useEffect(() => { load(); }, [load]);
 
     const kinds = useMemo(() => data ? ([
-        ['QUOTE', 'Orçamentos pelo mapa'], ['SOLUTION', 'Orçamentos T3 Solution'], ['ORDER', 'Pedidos pelo catálogo'], ['CONTACT', 'Contatos'], ['SIGNUP', 'Cadastros'],
+        ['QUOTE', 'Orçamentos pelo mapa'], ['SOLUTION', 'Orçamentos T3 Solution'], ['ORDER', 'Pedidos pelo catálogo'], ['CONTACT', 'Contatos'], ['CHAT', 'Conversas com a IA T3'], ['SIGNUP', 'Cadastros'],
     ] as const).map(([k, l]) => ({ label: l, value: data.totals.leadsByKind[k] ?? 0 })) : [], [data]);
 
     const noVisits = data && data.totals.sessions === 0;
