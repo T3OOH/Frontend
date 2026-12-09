@@ -19,7 +19,8 @@ export function MarketingGuide() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <Panel title="O que a agência faz por aqui" bodyClassName="p-5">
                         <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-brand-muted">
-                            <li>Acompanhar visitas, origens, campanhas e leads em <Link to="/marketing" className="text-brand-text underline underline-offset-2">Tráfego e leads</Link> (sem nome, e-mail ou telefone dos clientes) e exportar em CSV.</li>
+                            <li>Acompanhar visitas, origens e campanhas em <Link to="/marketing" className="text-brand-text underline underline-offset-2">Tráfego e leads</Link> e exportar em CSV.</li>
+                            <li>Ver toda interação do site em <Link to="/marketing/leads" className="text-brand-text underline underline-offset-2">Leads (planilha)</Link>: formulários, IA T3, orçamentos, pedidos, cadastros e cliques no WhatsApp, telefone e e-mail, com os dados de contato, e exportar para o Excel. Esses dados são da T3: use só para as campanhas dela e não guarde cópias além do necessário (LGPD).</li>
                             <li>Gerar links com UTM e copiar os modelos para Meta, Google, TikTok e LinkedIn em <Link to="/marketing/links" className="text-brand-text underline underline-offset-2">Links de campanha</Link>.</li>
                             <li>Instalar e ajustar pixels, tags e conversões no Google Tag Manager da T3, usando os eventos de <Link to="/marketing/tags" className="text-brand-text underline underline-offset-2">Tags e eventos</Link>.</li>
                         </ul>

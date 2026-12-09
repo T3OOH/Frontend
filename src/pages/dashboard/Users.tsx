@@ -17,7 +17,7 @@ const HINT: Record<UserRole, string> = {
     ADMIN: 'Acesso total, inclusive a outros administradores.',
     MANAGER: 'Painel de gestão e CRM.',
     COMERCIAL: 'Somente o CRM, com a própria carteira.',
-    MARKETING: 'Agência de tráfego: só o painel de Marketing (tráfego sem dados pessoais, links de campanha e tags).',
+    MARKETING: 'Agência de tráfego: só o painel de Marketing (tráfego, planilha de leads com contatos, links de campanha e tags).',
     COMPANY: 'Conta de empresa anunciante.',
     USER: 'Cliente do site.',
 };
