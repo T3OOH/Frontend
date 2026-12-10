@@ -5,11 +5,6 @@ import { ATTENDANTS } from '@/lib/contacts';
 import { ABRIR_PREFERENCIAS } from '@/components/CookieConsent';
 import { WhatsAppIcon } from '@/components/WhatsAppIcon';
 
-const formatPhone = (digits: string) => {
-    const local = digits.replace(/^55/, '');
-    return `(${local.slice(0, 2)}) ${local.slice(2, local.length - 4)}-${local.slice(-4)}`;
-};
-
 const COLUMNS = [
     {
         title: 'Plataforma',
@@ -70,9 +65,8 @@ export function Footer() {
                         <ul className="mt-4 space-y-3 text-sm text-ink-400">
                             {ATTENDANTS.map((a) => (
                                 <li key={a.id}>
-                                    <a href={`https://wa.me/${a.phone}`} target="_blank" rel="noreferrer" className="hover:text-ink-100">
-                                        <span className="block text-ink-300">{a.name}</span>
-                                        <span className="inline-flex items-center gap-1.5 font-mono text-xs"><WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />{formatPhone(a.phone)}</span>
+                                    <a href={`https://wa.me/${a.phone}`} target="_blank" rel="noreferrer" aria-label={`Falar com ${a.name} no WhatsApp`} className="inline-flex items-center gap-2 text-ink-300 transition-colors hover:text-ink-100">
+                                        <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />{a.name}
                                     </a>
                                 </li>
                             ))}
