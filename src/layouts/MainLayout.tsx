@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Header } from '@/components/Header';
@@ -7,6 +7,7 @@ import { CookieConsent } from '@/components/CookieConsent';
 import { BACKGROUND_VIDEOS, PhotoCity } from '@/components/led/PhotoCity';
 import { Gateway } from '@/components/Gateway';
 import { BalaoIaT3 } from '@/components/ia-t3/BalaoIaT3';
+import { ABRIR_ESCOLHA } from '@/lib/solutionContato';
 
 /**
  * A tela de escolha (T3 OOH x T3 Solution) aparece sempre que o site é aberto pelo
@@ -23,6 +24,12 @@ export function MainLayout() {
         // Versão estática da tela de escolha (vem no HTML da home, ver scripts/prerender.mjs)
         document.getElementById('gw-estatico')?.remove();
     };
+    // O logo do cabeçalho reabre a escolha (pedido da T3 em 2026-12-10: voltar para OOH x Solution)
+    useEffect(() => {
+        const abrir = () => { window.scrollTo(0, 0); setShowGateway(true); };
+        window.addEventListener(ABRIR_ESCOLHA, abrir);
+        return () => window.removeEventListener(ABRIR_ESCOLHA, abrir);
+    }, []);
     const { pathname } = useLocation();
     // A página da T3 Solution tem o próprio vídeo (casa com o telão); as demais, a cidade
     const background = pathname.startsWith('/solution') ? BACKGROUND_VIDEOS.solution : BACKGROUND_VIDEOS.cidade;

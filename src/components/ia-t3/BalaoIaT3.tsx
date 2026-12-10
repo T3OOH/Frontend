@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { WhatsAppIcon } from '@/components/WhatsAppIcon';
+import { solutionWhatsApp } from '@/lib/solutionContato';
 
 // O painel do chat só é baixado quando a pessoa abre o balão (a home continua leve)
 const PainelIaT3 = lazy(() => import('./PainelIaT3'));
@@ -62,6 +64,23 @@ export function BalaoIaT3() {
     if (!visivel) return null;
 
     const { right, bottom, topo } = posicaoBalao(pathname, computador);
+    // T3 Solution: enquanto a IA não atende a venda de painéis, o balão abre direto o WhatsApp do
+    // comercial (pedido da T3 em 2026-12-10). A IA continua na T3 OOH.
+    if (pathname.startsWith('/solution')) {
+        return (
+            <button
+                type="button"
+                data-track="balao_solution_whatsapp"
+                onClick={() => window.open(solutionWhatsApp(), '_blank', 'noopener')}
+                aria-label="Falar com um atendente da T3 Solution no WhatsApp"
+                style={{ right, bottom }}
+                className="fixed z-[490] flex h-14 items-center gap-2 rounded-full bg-[#25D366] pl-4 pr-5 text-sm font-semibold text-ink-950 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+                <WhatsAppIcon className="h-6 w-6" />
+                <span className="hidden sm:inline">Falar com um atendente</span>
+            </button>
+        );
+    }
     return (
         <>
             {jaAbriu && (

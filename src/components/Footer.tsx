@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { COMPANY_CNPJ, COMPANY_NAME } from '@/lib/company';
 import { ATTENDANTS } from '@/lib/contacts';
 import { ABRIR_PREFERENCIAS } from '@/components/CookieConsent';
+import { WhatsAppIcon } from '@/components/WhatsAppIcon';
 
 const formatPhone = (digits: string) => {
     const local = digits.replace(/^55/, '');
@@ -71,7 +72,7 @@ export function Footer() {
                                 <li key={a.id}>
                                     <a href={`https://wa.me/${a.phone}`} target="_blank" rel="noreferrer" className="hover:text-ink-100">
                                         <span className="block text-ink-300">{a.name}</span>
-                                        <span className="font-mono text-xs">{formatPhone(a.phone)}</span>
+                                        <span className="inline-flex items-center gap-1.5 font-mono text-xs"><WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />{formatPhone(a.phone)}</span>
                                     </a>
                                 </li>
                             ))}
