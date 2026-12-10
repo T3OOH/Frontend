@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAvatarClass } from '@/contexts/ThemeContext';
 import { panelsService } from '@/services/panels.service';
+import { abrirEscolha, solutionWhatsApp } from '@/lib/solutionContato';
 
 const NAV_LINKS = [
     { name: 'Mapa de painéis', path: '/mapa' },
@@ -13,6 +14,18 @@ const NAV_LINKS = [
     { name: 'T3 Solution', path: '/solution' },
     { name: 'Sobre', path: '/sobre' },
     { name: 'Contato', path: '/contato' },
+];
+
+/**
+ * Menu da T3 Solution (venda de painéis de LED), separado do menu da mídia OOH: pedido da T3 em
+ * 2026-12-10 ("Mapa de painéis" remete à venda de mídia). Âncoras da própria página /solution.
+ */
+const SOLUTION_LINKS = [
+    { name: 'Aplicações', path: '#aplicacoes' },
+    { name: 'Solução completa', path: '#solucao-completa' },
+    { name: 'Tecnologia', path: '#tecnologia' },
+    { name: 'Projetos', path: '#projetos' },
+    { name: 'Dúvidas', path: '#duvidas' },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -38,6 +51,7 @@ export function Header() {
     const avatarClass = useAvatarClass();
     // Header com degradê só no catálogo e no mapa (o mapa precisa de fundo: a página não rola)
     const gradientHeader = /^\/(servicos|mapa)(\/|$)/.test(location.pathname);
+    const solution = location.pathname.startsWith('/solution');
 
     // Fundo sólido só depois de rolar: no topo o header deixa o hero respirar
     useEffect(() => {
@@ -96,10 +110,23 @@ export function Header() {
             )}
         >
             <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-6 px-4 md:px-8">
-                <Link to="/" className="relative z-10 -m-1.5 shrink-0 p-1.5" aria-label="T3 OOH, página inicial">
+                {/* O logo volta à tela de escolha entre T3 OOH e T3 Solution */}
+                <Link
+                    to="/"
+                    onClick={(e) => { e.preventDefault(); setIsOpen(false); abrirEscolha(); }}
+                    className="relative z-10 -m-1.5 shrink-0 p-1.5"
+                    aria-label="T3 LED: escolher entre T3 OOH e T3 Solution"
+                >
                     <img src="/t3-logo-160.webp" alt="" width={160} height={160} className="h-9 w-auto" />
                 </Link>
 
+                {solution ? (
+                    <nav aria-label="T3 Solution" className="hidden items-center gap-1 lg:flex">
+                        {SOLUTION_LINKS.map((link) => (
+                            <a key={link.path} href={link.path} className="px-3 py-2 text-sm text-ink-400 transition-colors hover:text-ink-100">{link.name}</a>
+                        ))}
+                    </nav>
+                ) : (
                 <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
                     {NAV_LINKS.map((link) => (
                         <NavLink
@@ -122,6 +149,7 @@ export function Header() {
                         </NavLink>
                     ))}
                 </nav>
+                )}
 
                 <div className="hidden items-center gap-2 lg:flex">
                     {!isAuthenticated ? (
@@ -174,6 +202,16 @@ export function Header() {
                             </AnimatePresence>
                         </div>
                     )}
+                    {solution ? (
+                        <a
+                            data-track="cabecalho_solution_whatsapp"
+                            href="#falar"
+                            onClick={(e) => { e.preventDefault(); window.open(solutionWhatsApp(), '_blank', 'noopener'); }}
+                            className="inline-flex items-center gap-1.5 bg-brand-neon px-4 py-2.5 text-sm font-semibold text-ink-950 transition-transform hover:bg-brand-neonHover active:scale-[0.98]"
+                        >
+                            Falar com um atendente
+                        </a>
+                    ) : (
                     <Link
                         data-track="cabecalho_mapa"
                         to="/mapa"
@@ -182,6 +220,7 @@ export function Header() {
                     >
                         Solicitar orçamento
                     </Link>
+                    )}
                 </div>
 
                 <button
@@ -207,7 +246,13 @@ export function Header() {
                         className="fixed inset-x-0 bottom-0 top-20 overflow-y-auto bg-ink-950 lg:hidden"
                     >
                         <nav aria-label="Principal" className="flex flex-col px-4 pt-4">
-                            {[{ name: 'Início', path: '/' }, ...NAV_LINKS].map((link, i) => (
+                            {solution && SOLUTION_LINKS.map((link) => (
+                                <a key={link.path} href={link.path} onClick={() => setIsOpen(false)} className="flex items-center justify-between border-b border-white/[0.06] py-4 text-2xl tracking-tight text-ink-300">
+                                    {link.name}
+                                    <ArrowRight className="h-5 w-5 text-ink-500" strokeWidth={1.5} aria-hidden="true" />
+                                </a>
+                            ))}
+                            {!solution && [{ name: 'Início', path: '/' }, ...NAV_LINKS].map((link, i) => (
                                 <motion.div
                                     key={link.path}
                                     initial={{ opacity: 0, y: 12 }}
@@ -230,9 +275,15 @@ export function Header() {
                         </nav>
 
                         <div className="flex flex-col gap-3 px-4 py-8">
+                            {solution ? (
+                                <a data-track="menu_celular_solution_whatsapp" href="#falar" onClick={(e) => { e.preventDefault(); window.open(solutionWhatsApp(), '_blank', 'noopener'); }} className="bg-brand-neon px-5 py-3.5 text-center text-sm font-semibold text-ink-950 active:scale-[0.98]">
+                                    Falar com um atendente
+                                </a>
+                            ) : (
                             <Link data-track="menu_celular_mapa" to="/mapa" className="bg-brand-neon px-5 py-3.5 text-center text-sm font-semibold text-ink-950 active:scale-[0.98]">
                                 Solicitar orçamento
                             </Link>
+                            )}
                             {!isAuthenticated ? (
                                 <Link to="/login" className="border border-white/15 px-5 py-3.5 text-center text-sm font-medium text-ink-100">
                                     Entrar na minha conta
