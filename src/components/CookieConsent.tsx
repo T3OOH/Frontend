@@ -12,6 +12,7 @@ export const ABRIR_PREFERENCIAS = 't3:preferencias-cookies';
  *  - "Só o essencial": login, orçamento e reCAPTCHA;
  *  - estatísticas próprias e anônimas (antigo "Entendi");
  *  - "Aceitar todos": também as ferramentas de anúncio da agência (Google, Meta) pelo Google Tag Manager.
+ * Até a escolha, só a tag do Google Ads roda, sem cookies (ver lib/tags.ts); recusar tira a tag da página.
  * Quem tinha aceitado só as estatísticas vê o aviso de novo uma vez, porque a finalidade de anúncios é nova.
  */
 export function CookieConsent() {
@@ -38,10 +39,11 @@ export function CookieConsent() {
 
     const choose = (value: Consent) => {
         const statsBefore = trackingAllowed();
-        saveConsent(value);
+        const reloading = saveConsent(value);
         if (value === 'essential') {
             try { localStorage.removeItem('@t3:first-touch'); } catch { /* storage indisponível */ }
-        } else if (!statsBefore) {
+        } else if (!statsBefore && !reloading) {
+            // Se a página vai recarregar, a visita é contada na volta
             consentGranted();
         }
         setVisible(false);
@@ -66,7 +68,8 @@ export function CookieConsent() {
                     <div className="flex flex-col gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-4">
                         <p className="text-xs leading-relaxed text-ink-300 md:text-sm">
                             Usamos o essencial (login, orçamento e reCAPTCHA), estatísticas de visita próprias e, se você aceitar,
-                            ferramentas de anúncio (Google e Meta) para medir nossas campanhas.{' '}
+                            ferramentas de anúncio (Google e Meta) para medir nossas campanhas. Até você escolher, o Google Ads
+                            recebe só o aviso da visita, sem cookies.{' '}
                             <Link to="/privacidade" className="text-ink-100 underline underline-offset-2 hover:text-brand-neon">Privacidade</Link>
                         </p>
                         {custom && (

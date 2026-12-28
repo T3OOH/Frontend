@@ -11,7 +11,7 @@ export function Privacy() {
             title="Política de Privacidade"
             description="Como a T3 OOH coleta, usa e protege seus dados pessoais, de acordo com a LGPD."
             path="/privacidade"
-            updatedAt="3 de dezembro de 2026"
+            updatedAt="28 de dezembro de 2026"
         >
             <p>
                 Esta política explica como a T3 OOH trata os dados pessoais de quem usa o site, o mapa de painéis,
@@ -59,7 +59,7 @@ export function Privacy() {
                 <li>login com Google e proteção contra robôs (Google reCAPTCHA);</li>
                 <li>respostas do chat IA T3 (Anthropic): recebe só o texto da conversa;</li>
                 <li>mapas (OpenStreetMap);</li>
-                <li>medição de campanhas, só com o seu consentimento (Google Tag Manager, Google Analytics, Google Ads e Meta), operadas pela T3 e pela agência de marketing contratada;</li>
+                <li>medição de campanhas, com cookies só depois do seu consentimento (Google Tag Manager, Google Analytics, Google Ads e Meta), operadas pela T3 e pela agência de marketing contratada;</li>
                 <li>autoridades públicas, quando houver obrigação legal.</li>
             </ul>
             <p>
@@ -92,6 +92,13 @@ export function Privacy() {
                 telefone ou documento. Elas nunca rodam nas páginas de login, cadastro, senha, conta e áreas internas.
                 Base legal: consentimento. Para retirar, use <strong>Preferências de cookies</strong> no rodapé: os cookies dessas
                 ferramentas são apagados e elas param de carregar.
+            </p>
+            <p>
+                <strong>Antes da sua escolha:</strong> nas páginas públicas, a tag do Google Ads carrega em modo restrito. Ela não grava
+                nem lê cookies de anúncio e envia ao Google só o aviso da visita: o endereço da página, a informação de que não há
+                consentimento e os dados técnicos de qualquer conexão (IP e navegador). Não enviamos nome, e-mail ou telefone. Base legal:
+                legítimo interesse em medir as nossas campanhas. Ao escolher <strong>"Só o essencial"</strong> (ou deixar "Anúncios"
+                desmarcado em Personalizar), a página recarrega sem a tag e ela não volta a carregar.
             </p>
 
             <h2>6. Por quanto tempo guardamos</h2>
