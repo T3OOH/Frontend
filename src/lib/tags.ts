@@ -6,6 +6,9 @@ import { isStaffSession as isStaff } from '@/lib/session';
  *
  *  - O GTM só carrega com "Aceitar todos" no aviso de cookies (LGPD), nas páginas públicas e nunca para a equipe
  *    logada (gestão, comercial e marketing não inflam as campanhas).
+ *  - A tag do Google Ads (GOOGLE_ADS_ID) carrega antes, em modo restrito (Consent Mode com tudo negado): sem cookie,
+ *    sem o código do clique no anúncio, só o aviso da visita. É o que o Google Ads procura para reconhecer o site.
+ *    "Aceitar todos" libera a medição completa; "Só o essencial" ou só estatísticas tira a tag da página.
  *  - O ID do contêiner vem da API (GET /analytics/tags) e é trocado no painel de Marketing, sem deploy.
  *  - Login, senhas, conta e áreas internas nunca rodam código de terceiros: se o GTM já estava na página e a pessoa
  *    vai para uma delas, a página recarrega sem ele. Eventos dessas páginas (ex.: cadastro concluído) esperam numa fila
@@ -27,6 +30,8 @@ export type Consent = 'all' | 'stats' | 'acknowledged' | 'essential';
 
 const PENDING_KEY = '@t3:tags-pendentes';
 const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/;
+/** Conta do Google Ads da T3. As conversões (lead e WhatsApp) ficam no GTM: aqui é só a tag base. */
+const GOOGLE_ADS_ID = 'AW-10979251055';
 
 /** Páginas sem nenhuma tag de terceiro: login, senhas, conta e áreas internas. */
 export const SEM_TAGS = /^\/(login|cadastro|recuperar-senha|atualizar-senha|seguranca|dashboard|crm|marketing|reuniao|perfil|assinatura)(\/|$)/;
@@ -43,13 +48,25 @@ function gtag(..._args: unknown[]) {
     dl().push(arguments);
 }
 
+const consentState = (v: 'granted' | 'denied') => ({ ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+
+let defaultSent = false;
+/** Consent Mode v2: tudo negado por padrão (vem antes de qualquer outro comando) e sem o código do clique no anúncio. */
+function sendConsentDefault() {
+    if (defaultSent) return;
+    defaultSent = true;
+    gtag('consent', 'default', consentState('denied'));
+    gtag('set', 'ads_data_redaction', true);
+}
+
 let consentSent = false;
-/** Consent Mode v2: tudo negado por padrão e liberado só porque a pessoa aceitou. */
+/** Liberado só porque a pessoa aceitou. */
 function sendConsent() {
+    sendConsentDefault();
     if (consentSent) return;
     consentSent = true;
-    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
-    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+    gtag('set', 'ads_data_redaction', false);
+    gtag('consent', 'update', consentState('granted'));
 }
 
 type Payload = Record<string, unknown> & { event: string };
@@ -79,6 +96,27 @@ export function trackEvent(event: string, params: Record<string, unknown> = {}) 
     dl().push(payload);
 }
 
+let adsTagLoaded = false;
+/**
+ * Tag do Google Ads, só no site publicado. Vale para quem ainda não escolheu (modo restrito) e para quem aceitou;
+ * quem recusou os anúncios fica sem ela.
+ */
+function loadAdsTag() {
+    if (adsTagLoaded || !import.meta.env.PROD || isStaff() || SEM_TAGS.test(window.location.pathname)) return;
+    const consent = readConsent();
+    if (consent !== null && consent !== 'all') return;
+    adsTagLoaded = true;
+    if (consent === 'all') sendConsent();
+    else sendConsentDefault();
+    gtag('js', new Date());
+    // Sem conversões otimizadas: a coleta automática de e-mail da conta não vale para o site (Política de Privacidade)
+    gtag('config', GOOGLE_ADS_ID, { allow_enhanced_conversions: false });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`;
+    document.head.appendChild(script);
+}
+
 let loading = false;
 /** Carrega o contêiner do GTM se houver um configurado e tudo permitir. Pode ser chamada a cada página. */
 export async function loadTags() {
@@ -104,20 +142,24 @@ export async function loadTags() {
     }
 }
 
-/** Espera o navegador ficar livre antes de carregar (não pesa na abertura da página). */
+/** Espera a página terminar de abrir e o navegador ficar livre antes de carregar (não pesa na abertura). */
 export function loadTagsWhenIdle() {
-    if (typeof window === 'undefined' || gtmLoaded || !adsAllowed()) return;
-    const run = () => { void loadTags(); };
-    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
-    else setTimeout(run, 2000);
+    if (typeof window === 'undefined' || (gtmLoaded && adsTagLoaded)) return;
+    const run = () => { loadAdsTag(); void loadTags(); };
+    const idle = () => {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+        else setTimeout(run, 2000);
+    };
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
 }
 
 /**
- * Antes de mostrar uma página sem tags: se o GTM está carregado, recarrega a página para tirar o código de terceiros
+ * Antes de mostrar uma página sem tags: se o GTM ou a tag do Google Ads está carregada, recarrega a página para tirar o código de terceiros
  * (login e senhas nunca ficam expostos a ele). Devolve true quando vai recarregar.
  */
 export function leavingToProtectedPage(path: string) {
-    if (!gtmLoaded || !SEM_TAGS.test(path)) return false;
+    if (!(gtmLoaded || adsTagLoaded) || !SEM_TAGS.test(path)) return false;
     window.location.replace(path + window.location.search + window.location.hash);
     return true;
 }
@@ -154,24 +196,24 @@ function clearAdCookies() {
     }
 }
 
-/** Grava a escolha do aviso de cookies e aplica na hora. */
+/** Grava a escolha do aviso de cookies e aplica na hora. Devolve true quando a página vai recarregar. */
 export function saveConsent(value: Consent) {
     const before = readConsent();
     safe(() => localStorage.setItem(CONSENT_KEY, value), undefined);
     if (value === 'all') {
-        // Conta a página em que a pessoa aceitou (antes do aceite nada foi enviado)
+        // A tag do Google Ads já na página sai do modo restrito
+        if (adsTagLoaded) sendConsent();
+        // Conta a página em que a pessoa aceitou (antes do aceite nada foi para o GTM)
         if (before !== 'all') pushPageview(window.location.pathname);
         loadTagsWhenIdle();
-        return;
+        return false;
     }
-    if (before === 'all') {
-        clearAdCookies();
-        // O GTM não sai da memória sozinho: recarrega a página sem ele
-        if (gtmLoaded) {
-            gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
-            window.location.reload();
-        }
-    }
+    if (before === 'all') clearAdCookies();
+    // Código de terceiros não sai da memória sozinho: recarrega a página sem ele
+    if (!gtmLoaded && !adsTagLoaded) return false;
+    gtag('consent', 'update', consentState('denied'));
+    window.location.reload();
+    return true;
 }
 
 // ============================ EVENTOS AUTOMÁTICOS ============================

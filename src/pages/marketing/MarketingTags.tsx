@@ -137,6 +137,7 @@ export function MarketingTags() {
                 <Panel title="Quando as tags rodam" bodyClassName="p-5">
                     <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-brand-muted">
                         <li><strong className="text-brand-text">Só com consentimento:</strong> o GTM carrega depois que a pessoa clica em "Aceitar todos" no aviso de cookies (LGPD). O Consent Mode v2 já vai como concedido nesse momento.</li>
+                        <li><strong className="text-brand-text">Tag do Google Ads já instalada:</strong> a <span className="font-mono text-xs">AW-10979251055</span> está no próprio site, então não crie outra "Tag do Google" para ela no GTM. Antes da escolha dos cookies ela roda em modo restrito (sem cookies); com "Aceitar todos", completa; para quem recusa, não carrega. As conversões continuam no GTM.</li>
                         <li><strong className="text-brand-text">Só nas páginas públicas.</strong> Nunca em: <span className="font-mono text-xs">{PROTECTED.join(', ')}</span>. Eventos que acontecem nelas (ex.: cadastro concluído) chegam na próxima página pública.</li>
                         <li><strong className="text-brand-text">Equipe logada não conta:</strong> gestão, comercial e marketing não carregam o GTM. Para testar, use uma janela anônima sem login.</li>
                         <li><strong className="text-brand-text">Sem dados pessoais:</strong> nenhum evento leva nome, e-mail, telefone ou documento. Não crie tags que leiam campos de formulário.</li>
